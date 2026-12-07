@@ -134,8 +134,8 @@ jobs:
           $Dir = Join-Path 'dist' $Name
           New-Item -ItemType Directory -Force -Path $Dir | Out-Null
           Copy-Item (Join-Path $Bin 'cadcraft.exe') (Join-Path $Dir 'CADWaraq.exe')
-          Copy-Item (Join-Path $Bin 'cadcraft-cli.exe') $Dir
-          foreach ($f in 'README.md', 'LICENSE-MIT', 'LICENSE-APACHE', 'NOTICE', 'ATTRIBUTION.md', 'WARAQ-NOTICE.md') { Copy-Item $f $Dir }
+          foreach ($f in 'README.md', 'LICENSE-MIT', 'LICENSE-APACHE', 'NOTICE', 'ATTRIBUTION.md') { Copy-Item $f $Dir }
+          Copy-Item -Recurse licenses (Join-Path $Dir 'licenses')
           Copy-Item waraq\fonts-input\fonts\inter\OFL.txt (Join-Path $Dir 'OFL-inter.txt')
           Copy-Item waraq\fonts-input\fonts\ibm-plex-sans-arabic\OFL.txt (Join-Path $Dir 'OFL-ibm-plex-sans-arabic.txt')
           # portable.txt beside the exe switches on portable mode.
@@ -188,7 +188,6 @@ jobs:
             echo "- Commit: $GITHUB_SHA"
             echo "- Not code-signed."
             echo
-            echo "CADWaraq is a modified version of CADCraft by storytold (https://github.com/storytold/cadcraft), Apache-2.0/MIT. See WARAQ-NOTICE.md."
-            echo "DWG support uses acadrust (MPL-2.0), unmodified: https://github.com/storytold/acadrust/tree/468b9d8e317755209020d5d3f2f1c8a76210c47f"
+            echo "Licences are inside the zip (LICENSE-MIT, LICENSE-APACHE, NOTICE)."
           } > notes.md
           gh release create "$TAG" "$zip" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "CADWaraq $TAG" --notes-file notes.md

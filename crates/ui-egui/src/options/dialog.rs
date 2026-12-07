@@ -694,7 +694,7 @@ fn preferences(app: &CadApp, ui: &mut egui::Ui, changes: &mut Map<String, Value>
         right_click_window(&app.options, ui.ctx(), &mut right_click, changes);
     }
     // The web build is always the latest: there is nothing to check for there.
-    if !cfg!(target_arch = "wasm32") {
+    if false {
         ui.add_space(6.0);
         let mut check = app.options.check_updates_at_start;
         if ui.checkbox(&mut check, crate::tl!("Check for updates when CADWaraq starts")).changed() {

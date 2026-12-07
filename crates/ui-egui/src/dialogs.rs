@@ -350,28 +350,13 @@ fn units(app: &mut CadApp, ctx: &egui::Context, open: &mut bool) {
 /// About window with About, Contributors and Models tabs, version, licence and project links.
 fn about(ctx: &egui::Context, open: &mut bool) {
     let t = Tokens::get();
-    let tab_id = egui::Id::unique("about_tab");
     egui::Window::new(crate::tl!("About CADWaraq"))
         .id(egui::Id::unique("About CADWaraq"))
         .open(open)
         .default_size(vec2(820.0, 420.0))
         .collapsible(false)
         .show(ctx, |ui| {
-            let mut tab = ui.data_mut(|d| d.get_temp::<u8>(tab_id)).unwrap_or(0);
-            ui.horizontal(|ui| {
-                for (i, l) in ["About", "Contributors", "Models"].iter().enumerate() {
-                    if ui.selectable_label(tab == i as u8, crate::i18n::t(l)).clicked() {
-                        tab = i as u8;
-                    }
-                }
-            });
-            ui.data_mut(|d| d.insert_temp(tab_id, tab));
-            ui.separator();
-            match tab {
-                1 => crate::credits::contributors_ui(ui),
-                2 => crate::credits::models_ui(ui),
-                _ => {
-                    // The channel name, so a Nightly bug report names the channel it came from.
+            // The channel name, so a Nightly bug report names the channel it came from.
                     let icon = ui.data_mut(|d| d.get_temp::<egui::TextureHandle>(egui::Id::unique("about_icon"))).or_else(|| {
                         let png = include_bytes!("../../../assets/app-icon/cadcraft-256.png");
                         let img = image::load_from_memory(png).ok()?.into_rgba8();
@@ -391,12 +376,7 @@ fn about(ctx: &egui::Context, open: &mut bool) {
                     ui.hyperlink_to("waraqapps.com", "https://waraqapps.com");
                     ui.label(RichText::new("Waraq PDF · Waraq Write · Waraq Sheets · Waraq Slides · Waraq Mail · PhotoWaraq · LightWaraq · EffectWaraq").small().color(t.text_dim));
                     ui.add_space(6.0);
-                    ui.label(crate::tl!("A modified version of CADCraft by storytold and contributors."));
-                    ui.hyperlink_to("github.com/storytold/cadcraft", "https://github.com/storytold/cadcraft");
-                    ui.add_space(6.0);
                     ui.label(RichText::new(crate::tl!("MIT OR Apache-2.0. Not affiliated with Autodesk, Inc.")).small().color(t.text_faint));
-                }
-            }
         });
 }
 

@@ -686,7 +686,7 @@ mod native {
         /// A symlink planted at the lock path is neither opened through nor written through.
         #[test]
         fn lock_writes_do_not_follow_a_planted_link() {
-            let dir = std::env::temp_dir().join(format!("cadcraft-lock-link-{}", std::process::id()));
+            let dir = std::env::temp_dir().join(format!("cadwaraq-lock-link-{}", std::process::id()));
             std::fs::create_dir_all(&dir).unwrap();
             let victim = dir.join("victim.txt");
             std::fs::write(&victim, b"precious").unwrap();

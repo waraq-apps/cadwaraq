@@ -23,7 +23,7 @@ fn session_with(path: &str) -> Session {
 
 #[test]
 fn a_second_app_is_told_who_has_the_drawing_and_the_lock_follows_the_first() {
-    let dir = std::env::temp_dir().join(format!("cadcraft-lock-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("cadwaraq-lock-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
     let file = dir.join("Shared Plan.dxf");
@@ -88,7 +88,7 @@ fn a_second_app_is_told_who_has_the_drawing_and_the_lock_follows_the_first() {
 /// otherwise its lock goes stale and another app takes the drawing over without a word.
 #[test]
 fn an_idle_app_wakes_up_for_the_lock_heartbeat() {
-    let dir = std::env::temp_dir().join(format!("cadcraft-lock-idle-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("cadwaraq-lock-idle-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
     let file = dir.join("Saved Plan.dxf");

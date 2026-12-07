@@ -1,7 +1,7 @@
 //! Drawing locks: who has a drawing open (WHOHAS), for drawings shared on a network folder (#540).
 //!
 //! While a drawing opened from a file is open, the app keeps a small lock file beside it,
-//! `.<file name>.cadcraft-lock`, holding who opened it (user, computer, app instance, when).
+//! `.<file name>.cadwaraq-lock`, holding who opened it (user, computer, app instance, when).
 //! The file's modification time is its heartbeat: the app touches it every [`HEARTBEAT_SECS`],
 //! and a lock not touched for [`STALE_SECS`] belongs to an app that is no longer running (a crash
 //! leaves it behind, and it is then ignored and taken over).
@@ -36,7 +36,7 @@ pub struct Holder {
 /// The lock file of the drawing at `drawing`.
 pub fn lock_path(drawing: &Path) -> PathBuf {
     let name = drawing.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
-    drawing.with_file_name(format!(".{name}.cadcraft-lock"))
+    drawing.with_file_name(format!(".{name}.cadwaraq-lock"))
 }
 
 /// Whether drawings at `path` get a lock: drawing files only (not exports).

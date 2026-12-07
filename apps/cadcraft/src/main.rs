@@ -442,9 +442,10 @@ fn agents(control_port: Option<u16>, settings_dir: Option<std::path::PathBuf>, c
     if let Some(dir) = &settings_dir {
         remove_stale_connection(dir);
     }
-    let wake = ctx.clone();
-    // The launcher's app list names CADWaraq by its catalog id.
-    let switch = AgentSwitch::watch(profile_root::APP_ID, move || wake.request_repaint());
+    // CADWaraq has no ArtCraft Launcher: its switch is never watched, so the shared Agents page
+    // (which names the launcher) is never shown.
+    let _ = ctx;
+    let switch = AgentSwitch::fixed(false, false);
     match control_port {
         Some(port) => cadcraft_ui_egui::agents::Agents::managed_by_launch(port, switch, settings_dir),
         None => {
@@ -771,7 +772,7 @@ fn main() -> eframe::Result {
                 app.enable_autosave(&dir.join("autosave"));
                 // A nightly build is updated by the Launcher, never by the app's own update check.
                 if !is_nightly() {
-                    app.enable_update_check();
+                    // CADWaraq: updates come through Waraq, not an in-app check.
                 }
                 // Startup LISP (acad.lsp, acaddoc.lsp) is read from `<settings>/support`; the
                 // folder is made so it is there to put them in.
