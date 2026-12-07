@@ -351,8 +351,8 @@ fn units(app: &mut CadApp, ctx: &egui::Context, open: &mut bool) {
 fn about(ctx: &egui::Context, open: &mut bool) {
     let t = Tokens::get();
     let tab_id = egui::Id::unique("about_tab");
-    egui::Window::new(crate::tl!("About CADCraft"))
-        .id(egui::Id::unique("About CADCraft"))
+    egui::Window::new(crate::tl!("About CADWaraq"))
+        .id(egui::Id::unique("About CADWaraq"))
         .open(open)
         .default_size(vec2(820.0, 420.0))
         .collapsible(false)
@@ -372,13 +372,27 @@ fn about(ctx: &egui::Context, open: &mut bool) {
                 2 => crate::credits::models_ui(ui),
                 _ => {
                     // The channel name, so a Nightly bug report names the channel it came from.
+                    let icon = ui.data_mut(|d| d.get_temp::<egui::TextureHandle>(egui::Id::unique("about_icon"))).or_else(|| {
+                        let png = include_bytes!("../../../assets/app-icon/cadcraft-256.png");
+                        let img = image::load_from_memory(png).ok()?.into_rgba8();
+                        let size = [img.width() as usize, img.height() as usize];
+                        let tex = ui.ctx().load_texture("about_icon", egui::ColorImage::from_rgba_unmultiplied(size, img.as_raw()), egui::TextureOptions::LINEAR);
+                        ui.data_mut(|d| d.insert_temp(egui::Id::unique("about_icon"), tex.clone()));
+                        Some(tex)
+                    });
+                    if let Some(tex) = icon {
+                        ui.add(egui::Image::new((tex.id(), vec2(64.0, 64.0))));
+                    }
                     ui.heading(crate::os_window::drawn_name());
                     ui.label(crate::tf!("Version {version}", version = build_version()));
                     ui.label(crate::tl!("Computer-aided design and drafting: an open-source, clean-room CAD application written in pure Rust."));
                     ui.add_space(6.0);
-                    ui.label(RichText::new(crate::tl!("One of the Crafting Apps by the ArtCraft team and community.")).color(t.text_dim));
-                    ui.hyperlink_to("getartcraft.com/apps/cadcraft", "https://getartcraft.com/apps/cadcraft");
-                    ui.hyperlink_to(crate::tl!("Join us on Discord"), "https://discord.gg/artcraft");
+                    ui.label(RichText::new(crate::tl!("CADWaraq is one of the Waraq apps.")).color(t.text_dim));
+                    ui.hyperlink_to("waraqapps.com", "https://waraqapps.com");
+                    ui.label(RichText::new("Waraq PDF · Waraq Write · Waraq Sheets · Waraq Slides · Waraq Mail · PhotoWaraq · LightWaraq · EffectWaraq").small().color(t.text_dim));
+                    ui.add_space(6.0);
+                    ui.label(crate::tl!("A modified version of CADCraft by storytold and contributors."));
+                    ui.hyperlink_to("github.com/storytold/cadcraft", "https://github.com/storytold/cadcraft");
                     ui.add_space(6.0);
                     ui.label(RichText::new(crate::tl!("MIT OR Apache-2.0. Not affiliated with Autodesk, Inc.")).small().color(t.text_faint));
                 }

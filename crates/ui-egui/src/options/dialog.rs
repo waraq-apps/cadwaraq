@@ -19,7 +19,6 @@ pub(super) const TABS: [(&str, &str); 7] = [
     ("selection", "Selection"),
     ("preferences", "User Preferences"),
     ("profiles", "Profiles"),
-    ("agents", "AI Agents"),
 ];
 
 const WIDTH: f32 = 580.0;
@@ -95,12 +94,12 @@ pub fn dialog(app: &mut CadApp, ctx: &egui::Context, name: &str, open: &mut bool
 fn agents(app: &mut CadApp, ui: &mut egui::Ui) {
     use craft_ui::patterns::preferences::SettingsDraft;
     if !app.agents.mcp_flag() {
-        // CADCraft had no agent consent of its own before the launcher's switch, so without the
+        // CADWaraq had no agent consent of its own before the launcher's switch, so without the
         // flag there is nothing to set here.
         hint(
             ui,
             crate::tl!(
-                "AI apps reach the open CADCraft window once ArtCraft Launcher › Settings › AI agents is available on this computer. Until then they work with CADCraft without a window."
+                "AI apps work with CADWaraq without a window."
             ),
         );
         return;
@@ -273,7 +272,7 @@ fn display(app: &CadApp, ui: &mut egui::Ui, changes: &mut Map<String, Value>) {
         hint(
             ui,
             crate::tl!(
-                "Show a basic title bar for the window buttons above CADCraft's own. GNOME doesn't draw title bars for apps, so this one doesn't follow its theme."
+                "Show a basic title bar for the window buttons above CADWaraq's own. GNOME doesn't draw title bars for apps, so this one doesn't follow its theme."
             ),
         );
     }
@@ -698,10 +697,10 @@ fn preferences(app: &CadApp, ui: &mut egui::Ui, changes: &mut Map<String, Value>
     if !cfg!(target_arch = "wasm32") {
         ui.add_space(6.0);
         let mut check = app.options.check_updates_at_start;
-        if ui.checkbox(&mut check, crate::tl!("Check for updates when CADCraft starts")).changed() {
+        if ui.checkbox(&mut check, crate::tl!("Check for updates when CADWaraq starts")).changed() {
             changes.insert("checkUpdatesAtStart".into(), json!(check));
         }
-        hint(ui, crate::tl!("Turned off, CADCraft never offers an update on its own; Help ▸ Check for Updates… still looks."));
+        hint(ui, crate::tl!("Turned off, CADWaraq never offers an update on its own; Help ▸ Check for Updates… still looks."));
     }
     ui.ctx().data_mut(|d| d.insert_temp(egui::Id::unique(RIGHT_CLICK), right_click));
 }
@@ -801,7 +800,7 @@ fn right_click_window(o: &super::UiOptions, ctx: &egui::Context, open: &mut bool
 
 fn profiles(app: &CadApp, ui: &mut egui::Ui, changes: &mut Map<String, Value>) {
     ui.label(crate::tl!(
-        "CADCraft keeps these preferences, object snap modes and drafting toggles for your user account and restores them when it starts."
+        "CADWaraq keeps these preferences, object snap modes and drafting toggles for your user account and restores them when it starts."
     ));
     ui.add_space(8.0);
     ui.horizontal(|ui| {

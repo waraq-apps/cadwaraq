@@ -1,0 +1,194 @@
+# CADWaraq: the only workflow of this fork (every upstream workflow was removed).
+# tests: upstream's tests on Linux (as upstream CI). build: Windows x64 portable zip, real and
+# Arabic drawings opened with the built CLI, Arabic interface screenshots. release: only when both
+# pass and the run was started by hand with "publish".
+name: Build Windows (CADWaraq)
+
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: "Publish the release vX.Y.Z-waraq.N"
+        type: boolean
+        default: false
+      revision:
+        description: "N in vX.Y.Z-waraq.N"
+        type: string
+        default: "1"
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-windows-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: "0"
+
+jobs:
+  tests:
+    name: Tests (Linux)
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+      - name: System packages
+        run: >
+          sudo apt-get update && sudo apt-get install -y pkg-config libxkbcommon-dev libwayland-dev libx11-dev libxcb1-dev
+          libxcursor-dev libxrandr-dev libxi-dev libfontconfig1-dev libfreetype-dev mesa-vulkan-drivers libgl1-mesa-dev
+      - uses: Swatinem/rust-cache@v2
+      - name: Free disk space
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc
+      - name: cargo test
+        run: cargo test --locked --workspace --exclude xtask --exclude cadcraft-web --no-fail-fast
+
+  build:
+    name: Windows x64 portable
+    runs-on: windows-latest
+    timeout-minutes: 150
+    outputs:
+      name: ${{ steps.pack.outputs.name }}
+      tag: ${{ steps.pack.outputs.tag }}
+      sha: ${{ steps.pack.outputs.sha }}
+      size: ${{ steps.pack.outputs.size }}
+    env:
+      CRAFT_FONTS_DIR: ${{ github.workspace }}\waraq\fonts-input
+      CRAFT_FONTS_REQUIRED: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-msvc
+      - uses: Swatinem/rust-cache@v2
+      - name: Build (release, static CRT)
+        shell: pwsh
+        env:
+          CADCRAFT_BUILD_CHANNEL: stable
+          CADCRAFT_REQUIRE_WINRES: "1"
+          CADCRAFT_BUILD_SHA: ${{ github.sha }}
+          CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_RUSTFLAGS: -C target-feature=+crt-static
+        run: |
+          $env:CADCRAFT_BUILD_DATE = (Get-Date).ToUniversalTime().ToString('yyyy-MM-dd')
+          cargo build --release --locked -p cadcraft -p cadcraft-cli --target x86_64-pc-windows-msvc
+          if ($LASTEXITCODE -ne 0) { throw "cargo build failed" }
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Open real and Arabic drawings
+        shell: bash
+        env:
+          # Drawings saved by AutoCAD, from LibreDWG's test data (test input only, never shipped).
+          LIBREDWG: 25690189740e1bfc9c125d25d5235b00d5f84073
+          PYTHONUTF8: "1"
+        run: |
+          set -euo pipefail
+          pip install --quiet pillow==11.0.0
+          mkdir -p drawings/real
+          for f in example_2000.dxf example_2018.dxf example_2018.dwg sample_2018.dxf sample_2018.dwg; do
+            curl -sSfL "https://raw.githubusercontent.com/LibreDWG/libredwg/$LIBREDWG/test/test-data/$f" -o "drawings/real/$f"
+          done
+          python waraq/tests/make_arabic_dxf.py drawings/arabic
+          python waraq/tests/check_drawings.py target/x86_64-pc-windows-msvc/release/cadcraft-cli.exe drawings/real drawings/arabic evidence
+      - name: Arabic interface screenshots
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          WARAQ_SHOTS="$(pwd -W)/evidence" WARAQ_DRAWING="$(pwd -W)/drawings/arabic/arabic_r2007_utf8.dxf" \
+            cargo test --release --locked --target x86_64-pc-windows-msvc -p cadcraft-ui-egui --test waraq_shots -- --nocapture
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: evidence
+          path: evidence
+          retention-days: 30
+      - name: Package portable zip
+        id: pack
+        shell: pwsh
+        env:
+          REVISION: ${{ inputs.revision || '1' }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ($env:REVISION -notmatch '^\d+$') { throw 'revision must be a number' }
+          $inPkg = $false; $Version = $null
+          foreach ($line in Get-Content Cargo.toml) {
+            if ($line -match '^\s*\[') { $inPkg = ($line.Trim() -eq '[workspace.package]'); continue }
+            if ($inPkg -and $line -match '^\s*version\s*=\s*"([^"]+)"') { $Version = $Matches[1]; break }
+          }
+          if (-not $Version) { throw 'no workspace version' }
+          $Tag = "v$Version-waraq.$env:REVISION"
+          $Bin = "target\x86_64-pc-windows-msvc\release"
+          $info = (Get-Item (Join-Path $Bin 'cadcraft.exe')).VersionInfo
+          Write-Output "ProductName: $($info.ProductName)  FileDescription: $($info.FileDescription)"
+          if ($info.ProductName -ne 'CADWaraq') { throw "unexpected ProductName $($info.ProductName)" }
+          $Name = "CADWaraq-$Version-waraq.$env:REVISION-windows-x64-portable"
+          $Dir = Join-Path 'dist' $Name
+          New-Item -ItemType Directory -Force -Path $Dir | Out-Null
+          Copy-Item (Join-Path $Bin 'cadcraft.exe') (Join-Path $Dir 'CADWaraq.exe')
+          Copy-Item (Join-Path $Bin 'cadcraft-cli.exe') $Dir
+          foreach ($f in 'README.md', 'LICENSE-MIT', 'LICENSE-APACHE', 'NOTICE', 'ATTRIBUTION.md', 'WARAQ-NOTICE.md') { Copy-Item $f $Dir }
+          Copy-Item waraq\fonts-input\fonts\inter\OFL.txt (Join-Path $Dir 'OFL-inter.txt')
+          Copy-Item waraq\fonts-input\fonts\ibm-plex-sans-arabic\OFL.txt (Join-Path $Dir 'OFL-ibm-plex-sans-arabic.txt')
+          # portable.txt beside the exe switches on portable mode.
+          Set-Content -LiteralPath (Join-Path $Dir 'portable.txt') -Encoding Ascii -Value 'CADWaraq portable mode: settings and logs are stored in CADWaraqData beside the program.'
+          $Zip = "dist\$Name.zip"
+          Compress-Archive -Path $Dir -DestinationPath $Zip
+          $Sha = (Get-FileHash -Algorithm SHA256 $Zip).Hash.ToLowerInvariant()
+          $Size = (Get-Item $Zip).Length
+          Write-Output "$Name.zip  $Size bytes  sha256 $Sha"
+          "zip=$Zip" >> $env:GITHUB_OUTPUT
+          "name=$Name" >> $env:GITHUB_OUTPUT
+          "tag=$Tag" >> $env:GITHUB_OUTPUT
+          "sha=$Sha" >> $env:GITHUB_OUTPUT
+          "size=$Size" >> $env:GITHUB_OUTPUT
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.pack.outputs.name }}
+          path: ${{ steps.pack.outputs.zip }}
+          if-no-files-found: error
+          retention-days: 30
+
+  release:
+    name: GitHub release
+    needs: [build, tests]
+    if: ${{ inputs.publish }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ needs.build.outputs.name }}
+          path: dist
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NAME: ${{ needs.build.outputs.name }}
+          TAG: ${{ needs.build.outputs.tag }}
+          SHA256: ${{ needs.build.outputs.sha }}
+          SIZE: ${{ needs.build.outputs.size }}
+        run: |
+          set -euo pipefail
+          zip="dist/$NAME.zip"
+          echo "$SHA256  $zip" | sha256sum -c -
+          {
+            echo "CADWaraq portable build for Windows x64 (2D drafting, DWG/DXF)."
+            echo
+            echo "- File: \`$NAME.zip\` ($SIZE bytes)"
+            echo "- SHA-256: \`$SHA256\`"
+            echo "- Commit: $GITHUB_SHA"
+            echo "- Not code-signed."
+            echo
+            echo "CADWaraq is a modified version of CADCraft by storytold (https://github.com/storytold/cadcraft), Apache-2.0/MIT. See WARAQ-NOTICE.md."
+            echo "DWG support uses acadrust (MPL-2.0), unmodified: https://github.com/storytold/acadrust/tree/468b9d8e317755209020d5d3f2f1c8a76210c47f"
+          } > notes.md
+          gh release create "$TAG" "$zip" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "CADWaraq $TAG" --notes-file notes.md

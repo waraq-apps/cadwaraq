@@ -1,0 +1,5 @@
+# Fonts CADWaraq embeds (CRAFT_FONTS_DIR=waraq/fonts-input): family | style | file | scripts
+Inter | Regular | fonts/inter/Inter-Regular.ttf | Latn
+Inter | Bold | fonts/inter/Inter-Bold.ttf | Latn
+IBM Plex Sans Arabic | Regular | fonts/ibm-plex-sans-arabic/IBMPlexSansArabic-400.ttf | Arab
+IBM Plex Sans Arabic | Bold | fonts/ibm-plex-sans-arabic/IBMPlexSansArabic-700.ttf | Arab

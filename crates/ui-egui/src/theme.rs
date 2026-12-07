@@ -1,5 +1,5 @@
 //! Design tokens. Colours were measured from the reference look (dark slate chrome, near-black
-//! navy model space) and are CADCraft's own values; every widget reads them from here.
+//! navy model space) and are CADWaraq's own values; every widget reads them from here.
 //!
 //! Two palettes: [`Tokens::DARK`] (the original look) and [`Tokens::LIGHT`]. The interface theme
 //! changes the chrome (title and tool bar, menus, palettes, tabs, command line, status bar,
@@ -19,7 +19,7 @@ pub enum ThemePref {
     /// Follow the operating system's light/dark appearance, live.
     System,
     Light,
-    /// The default: CADCraft's original look.
+    /// The default: CADWaraq's original look.
     #[default]
     Dark,
 }
@@ -430,7 +430,25 @@ fn language_fonts(language: &str) -> egui::FontDefinitions {
     {
         f.push("Hack".into());
     }
+    waraq_fonts(&mut fonts);
     fonts
+}
+
+/// Waraq Font Rule: Inter for Latin text and IBM Plex Sans Arabic for Arabic, ahead of the system
+/// faces. Only a build that embeds them (`CRAFT_FONTS_DIR=waraq/fonts-input`) is changed.
+fn waraq_fonts(fonts: &mut egui::FontDefinitions) {
+    for (at, stem) in ["inter-regular", "ibmplexsansarabic-regular"].into_iter().enumerate() {
+        let Some(face) = cadcraft_fonts::CRAFT_FONTS.iter().find(|f| f.stem() == stem) else { continue };
+        let name = format!("waraq-{stem}");
+        fonts.font_data.insert(name.clone(), std::sync::Arc::new(egui::FontData::from_static(face.bytes)));
+        if let Some(f) = fonts.families.get_mut(&FontFamily::Proportional) {
+            f.insert(at.min(f.len()), name.clone());
+        }
+        // Monospace keeps Hack first (the command line stays aligned).
+        if let Some(f) = fonts.families.get_mut(&FontFamily::Monospace) {
+            f.insert((at + 1).min(f.len()), name);
+        }
+    }
 }
 
 /// Scripts names the interface shows (drawings, layers, layouts, blocks) may need a font for

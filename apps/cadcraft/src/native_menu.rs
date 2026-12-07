@@ -1,4 +1,4 @@
-//! macOS: CADCraft's menu tree as the native system menu bar. Items dispatch through the same
+//! macOS: CADWaraq's menu tree as the native system menu bar. Items dispatch through the same
 //! command path as the in-window menus; enablement is refreshed a few times per second.
 
 use std::collections::HashMap;
@@ -15,7 +15,7 @@ pub struct NativeMenu {
     items: HashMap<String, (String, String, MenuItem)>,
     submenus: Vec<(String, Submenu)>,
     predefined: Vec<(&'static str, PredefinedMenuItem)>,
-    /// Quit CADCraft: a close request of the main window, so unsaved drawings are asked about first.
+    /// Quit CADWaraq: a close request of the main window, so unsaved drawings are asked about first.
     /// muda's predefined Quit ends the process through `terminate:` without asking.
     quit: MenuItem,
     language: &'static str,
@@ -53,16 +53,16 @@ impl NativeMenu {
         let language = app.language();
         let mut submenus = Vec::new();
         let mut counter = 0usize;
-        let app_menu = Submenu::new("CADCraft", true);
-        let about = MenuItem::with_id("cc-about", i18n::tr(language, "About CADCraft"), true, None);
-        let discord = MenuItem::with_id("cc-discord", i18n::tr(language, "Join the ArtCraft Discord…"), true, None);
+        let app_menu = Submenu::new("CADWaraq", true);
+        let about = MenuItem::with_id("cc-about", i18n::tr(language, "About CADWaraq"), true, None);
+        let discord = MenuItem::with_id("cc-discord", i18n::tr(language, "More Waraq Apps…"), true, None);
         let predefined = vec![
             ("Services", PredefinedMenuItem::services(Some(i18n::tr(language, "Services")))),
-            ("Hide CADCraft", PredefinedMenuItem::hide(Some(i18n::tr(language, "Hide CADCraft")))),
+            ("Hide CADWaraq", PredefinedMenuItem::hide(Some(i18n::tr(language, "Hide CADWaraq")))),
             ("Hide Others", PredefinedMenuItem::hide_others(Some(i18n::tr(language, "Hide Others")))),
             ("Show All", PredefinedMenuItem::show_all(Some(i18n::tr(language, "Show All")))),
         ];
-        // The Mac place for preferences: CADCraft ▸ Settings… (⌘,) opens the Options dialog.
+        // The Mac place for preferences: CADWaraq ▸ Settings… (⌘,) opens the Options dialog.
         let settings = MenuItem::with_id("cc-settings", i18n::tr(language, "Settings..."), true, accel("Cmd+Comma"));
         let _ = app_menu.append_items(&[&about, &discord, &PredefinedMenuItem::separator(), &settings, &PredefinedMenuItem::separator()]);
         for (label, item) in &predefined {
@@ -71,10 +71,10 @@ impl NativeMenu {
                 let _ = app_menu.append(&PredefinedMenuItem::separator());
             }
         }
-        let quit = MenuItem::with_id(craft_quit::QUIT_MENU_ID, i18n::tr(language, "Quit CADCraft"), true, accel("Cmd+Q"));
+        let quit = MenuItem::with_id(craft_quit::QUIT_MENU_ID, i18n::tr(language, "Quit CADWaraq"), true, accel("Cmd+Q"));
         let _ = app_menu.append(&quit);
-        items.insert("cc-about".into(), ("ui.dialog.about".into(), "About CADCraft".into(), about));
-        items.insert("cc-discord".into(), ("ui.discord".into(), "Join the ArtCraft Discord…".into(), discord));
+        items.insert("cc-about".into(), ("ui.dialog.about".into(), "About CADWaraq".into(), about));
+        items.insert("cc-discord".into(), ("ui.discord".into(), "More Waraq Apps…".into(), discord));
         items.insert("cc-settings".into(), ("options".into(), "Settings...".into(), settings));
         let _ = menu.append(&app_menu);
         for (title, entries) in menus::tree(app) {
@@ -123,7 +123,7 @@ impl NativeMenu {
                 ctx.request_repaint();
             } else if let Some((cmd, _, _)) = self.items.get(ev.id.as_ref()) {
                 if cmd == "ui.discord" {
-                    ctx.open_url(egui::OpenUrl::new_tab("https://discord.gg/artcraft"));
+                    ctx.open_url(egui::OpenUrl::new_tab("https://waraqapps.com"));
                 } else {
                     menus::activate_native(app, ctx, &cmd.clone());
                 }
@@ -140,7 +140,7 @@ impl NativeMenu {
             for (label, item) in &self.predefined {
                 item.set_text(i18n::tr(language, label));
             }
-            self.quit.set_text(i18n::tr(language, "Quit CADCraft"));
+            self.quit.set_text(i18n::tr(language, "Quit CADWaraq"));
             for (label, submenu) in &self.submenus {
                 submenu.set_text(i18n::tr_menu(language, label));
             }

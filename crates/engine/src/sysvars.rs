@@ -10,7 +10,7 @@ mod table;
 /// ACADVER: the program's release, as a text AutoCAD documents it and `atof` reads back as a
 /// number. A drawing's `$ACADVER` header is its file version, which is what a save writes, so the
 /// two are separate values: `get` gives this text, `list` too, and the header stays as read.
-pub const ACADVER_TEXT: &str = "24.3s (CADCraft)";
+pub const ACADVER_TEXT: &str = "24.3s (CADWaraq)";
 
 const SESSION_VARS: &[&str] = &[
     // The release text, with or without a drawing (the header's `$ACADVER` is the file version).

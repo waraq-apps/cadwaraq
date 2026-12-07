@@ -1,7 +1,7 @@
 //! Reopening and saving a drawing keeps one anonymous `*D` block per dimension and the same
 //! handles: the block read with a dimension is regenerated under its own name instead of being
 //! kept next to a fresh copy, `*D` blocks nothing references are dropped, and table records and
-//! objects keep their handles because CADCraft's own next handle is saved with the drawing
+//! objects keep their handles because CADWaraq's own next handle is saved with the drawing
 //! (issue #495, gaps FF7).
 
 use std::sync::Arc;
@@ -244,7 +244,7 @@ fn an_unedited_dimension_keeps_the_block_it_was_read_with() {
     use cadcraft_doc::{Circle, Point};
     cadcraft_io::dwg_worker::allow_in_process();
     let mut d = Drawing::new_metric();
-    // The block another program drew: geometry CADCraft never generates (a circle) and the
+    // The block another program drew: geometry CADWaraq never generates (a circle) and the
     // definition point on Defpoints.
     let mut b = Block::new("*D3");
     for kind in [
@@ -294,7 +294,7 @@ fn an_unedited_dimension_keeps_a_block_with_any_name() {
     use cadcraft_doc::{Circle, Text};
     const NAME: &str = "DIMBLOCK1-PLAN";
     let mut d = Drawing::new_metric();
-    // The picture as the other program drew it: its own text format and a circle CADCraft never
+    // The picture as the other program drew it: its own text format and a circle CADWaraq never
     // generates for a linear dimension.
     let mut b = Block::new(NAME);
     for kind in [
