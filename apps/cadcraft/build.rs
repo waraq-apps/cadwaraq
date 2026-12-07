@@ -53,7 +53,7 @@ fn main() {
         .set("ProductName", if nightly { "CADWaraq Nightly" } else { "CADWaraq" })
         .set("FileDescription", if nightly { "CADWaraq Nightly computer-aided design" } else { "CADWaraq computer-aided design" })
         .set("CompanyName", "Waraq")
-        .set("LegalCopyright", "Waraq. A modified version of CADCraft by storytold and contributors. MIT OR Apache-2.0.")
+        .set("LegalCopyright", "Waraq. Open-source software, MIT OR Apache-2.0; see NOTICE.")
         .set("OriginalFilename", "CADWaraq.exe")
         .set("InternalName", "cadcraft");
     if nightly {

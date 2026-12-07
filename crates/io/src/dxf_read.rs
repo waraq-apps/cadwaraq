@@ -204,7 +204,8 @@ fn read_budgeted(
     entities_refused_past: Option<usize>,
     from_dwg: bool,
 ) -> Result<Drawing> {
-    let tags = craft_dxf::parse(bytes).map_err(|e| IoError::Format(e.to_string()))?;
+    // The shared reader's size message names the upstream app.
+    let tags = craft_dxf::parse(bytes).map_err(|e| IoError::Format(e.to_string().replace("CADCraft", "CADWaraq")))?;
     let secs = section_slices(&tags);
     if secs.is_empty() {
         return Err(IoError::Format("no sections found".into()));
